@@ -3,7 +3,9 @@ import {
   HttpException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -15,6 +17,8 @@ import { taskSelect, TaskResponse } from './types/task-response.type';
 
 @Injectable()
 export class TasksService {
+  private readonly logger = new Logger(TasksService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly tasksGateway: TasksGateway,
@@ -184,6 +188,16 @@ export class TasksService {
       throw new NotFoundException('Task not found');
     }
 
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'EACCES'
+    ) {
+      throw new ServiceUnavailableException(
+        'Database access denied. Verify DATABASE_URL permissions and migrations.',
+      );
+    }
+
+    this.logger.error(message, error);
     throw new InternalServerErrorException(message);
   }
 }

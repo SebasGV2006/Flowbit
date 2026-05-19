@@ -216,3 +216,27 @@ curl.exe http://localhost:3001/tasks -H "Authorization: Bearer ACCESS_TOKEN"
 npm run build
 npm run lint
 ```
+
+## Troubleshooting
+
+Si registro, login o creacion de tareas devuelven:
+
+```json
+{
+  "message": "Database access denied. Verify DATABASE_URL permissions and migrations.",
+  "error": "Service Unavailable",
+  "statusCode": 503
+}
+```
+
+La API esta funcionando, pero PostgreSQL rechazo la operacion. Revisa que `DATABASE_URL` apunte a una base con permisos de escritura y ejecuta:
+
+```bash
+npm run prisma:migrate
+```
+
+Para produccion usa:
+
+```bash
+npm run prisma:deploy
+```
