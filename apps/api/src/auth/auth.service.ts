@@ -3,6 +3,8 @@ import {
   HttpException,
   Injectable,
   InternalServerErrorException,
+  Logger,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -17,6 +19,7 @@ import { JwtPayload } from './types/jwt-payload.type';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private readonly saltRounds = 12;
 
   constructor(
@@ -29,7 +32,7 @@ export class AuthService {
       const password = await bcrypt.hash(registerDto.password, this.saltRounds);
       const user = await this.prisma.user.create({
         data: {
-          email: registerDto.email.toLowerCase(),
+          email: registerDto.email,
           password,
         },
         select: {
@@ -46,6 +49,15 @@ export class AuthService {
         error.code === 'P2002'
       ) {
         throw new ConflictException('Email already registered');
+      }
+
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'EACCES'
+      ) {
+        throw new ServiceUnavailableException(
+          'Database access denied. Verify DATABASE_URL permissions and migrations.',
+        );
       }
 
       this.throwHttpError(error);
@@ -100,6 +112,16 @@ export class AuthService {
       throw error;
     }
 
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'EACCES'
+    ) {
+      throw new ServiceUnavailableException(
+        'Database access denied. Verify DATABASE_URL permissions and migrations.',
+      );
+    }
+
+    this.logger.error('Authentication flow failed', error);
     throw new InternalServerErrorException('Unexpected authentication error');
   }
 }
