@@ -10,15 +10,32 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(configService: ConfigService) {
+    const raw = getRequiredEnv(configService, 'DATABASE_URL');
+    let connectionString = raw;
+
+    if (
+      typeof connectionString === 'string' &&
+      connectionString.includes('sslmode=') &&
+      !connectionString.includes('uselibpqcompat=')
+    ) {
+      connectionString += connectionString.includes('?') ? '&uselibpqcompat=true' : '?uselibpqcompat=true';
+    }
+
     const adapter = new PrismaPg({
-      connectionString: getRequiredEnv(configService, 'DATABASE_URL'),
+      connectionString,
     });
 
     super({ adapter });
   }
 
   async onModuleInit(): Promise<void> {
-    await this.$connect();
+    try {
+      await this.$connect();
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Prisma failed to connect to the database. Please verify DATABASE_URL and SSL settings.', error);
+      throw error;
+    }
   }
 
   async onModuleDestroy(): Promise<void> {
