@@ -15,7 +15,7 @@ function App() {
   }, [initialize]);
 
   return (
-    <div className="min-h-screen bg-[#090B12] text-white">
+    <div className="min-h-screen bg-page text-primary transition-colors duration-300">
       <AnimatePresence mode="wait">
         {isAuthenticated ? (
           <motion.div

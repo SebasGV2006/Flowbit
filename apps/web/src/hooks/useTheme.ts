@@ -1,36 +1,66 @@
-import { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 
-type Theme = 'light' | 'dark' | 'system';
+export type Theme = 'light' | 'dark' | 'system';
 
-export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('theme') as Theme) || 'system');
+interface ThemeContextValue {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+}
 
-  useEffect(() => {
-    const apply = (t: Theme) => {
-      const root = document.documentElement;
-      if (t === 'system') {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        root.classList.toggle('dark', prefersDark);
-      } else {
-        root.classList.toggle('dark', t === 'dark');
-      }
-    };
+const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-    apply(theme);
+const THEMES: Theme[] = ['light', 'dark', 'system'];
+
+function getPreferredTheme(): Theme {
+  if (typeof window === 'undefined') {
+    return 'system';
+  }
+
+  const storedTheme = localStorage.getItem('theme') as Theme | null;
+  if (storedTheme && THEMES.includes(storedTheme)) {
+    return storedTheme;
+  }
+
+  return 'system';
+}
+
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  if (theme === 'dark') {
+    root.classList.add('dark');
+  } else if (theme === 'light') {
+    root.classList.remove('dark');
+  } else {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.classList.toggle('dark', prefersDark);
+  }
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(() => getPreferredTheme());
+
+  useLayoutEffect(() => {
+    applyTheme(theme);
     localStorage.setItem('theme', theme);
   }, [theme]);
 
   useEffect(() => {
+    if (theme !== 'system') return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => {
-      const current = (localStorage.getItem('theme') as Theme) || 'system';
-      if (current === 'system') {
-        document.documentElement.classList.toggle('dark', mq.matches);
-      }
-    };
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
+    const handleChange = () => applyTheme('system');
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, [theme]);
 
-  return { theme, setTheme } as const;
+  const value = useMemo(() => ({ theme, setTheme }), [theme]);
+
+  return React.createElement(ThemeContext.Provider, { value }, children);
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within ThemeProvider');
+  }
+  return context;
 }

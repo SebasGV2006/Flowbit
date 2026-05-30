@@ -11,8 +11,22 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          const theme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const useDark = theme === 'dark' || (!theme || theme === 'system') && prefersDark;
+          if (useDark) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (error) {
+          // ignore localStorage in private mode
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-[#090B12] text-[#E8EBF5]">
+  <body class="bg-page text-primary">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
