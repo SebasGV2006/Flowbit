@@ -3,10 +3,13 @@ import { X, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { TaskStatus } from '../types';
 
+// Tu backend no maneja prioridad todavía; la UI usa este valor solo para no romper el formulario.
+type Priority = 'low' | 'medium' | 'high';
+
 interface Props {
   open: boolean;
   onClose: () => void;
-  onCreate: (payload: { title: string; description?: string; status: TaskStatus; priority?: string }) => Promise<void> | void;
+  onCreate: (payload: { title: string; description?: string; status: TaskStatus; priority?: any; stateId?: string | null }) => Promise<void> | void;
 }
 
 const statuses: Array<{ value: TaskStatus; label: string }> = [
@@ -19,7 +22,7 @@ export function TaskModal({ open, onClose, onCreate }: Props) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<TaskStatus>('TODO');
-  const [priority, setPriority] = useState('medium');
+  const [priority, setPriority] = useState<Priority>('medium');
 
   useEffect(() => {
     if (!open) {
@@ -33,8 +36,18 @@ export function TaskModal({ open, onClose, onCreate }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await onCreate({ title: title.trim(), description: description.trim() || undefined, status, priority });
-    onClose();
+    try {
+      await onCreate({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        status,
+        priority,
+      });
+      onClose();
+    } catch (e) {
+      // No cerrar el modal si falla el guardado.
+      console.error(e);
+    }
   };
 
   if (!open) return null;
@@ -54,39 +67,58 @@ export function TaskModal({ open, onClose, onCreate }: Props) {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 40, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="relative mx-4 mb-8 w-full max-w-2xl rounded-2xl bg-slate-950/95 p-6 shadow-xl"
+        className="relative mx-4 mb-8 w-full max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface-strong)] p-6 shadow-xl"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Crear tarea</h3>
-          <button onClick={onClose} className="rounded-full p-2 text-slate-300 hover:bg-white/5">
+          <h3 className="text-lg font-semibold text-primary">Crear tarea</h3>
+          <button onClick={onClose} className="rounded-full p-2 text-muted hover:bg-white/10">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block text-sm text-slate-300">
+          <label className="block text-sm text-primary">
             Título
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-2xl border border-white/6 bg-slate-900/90 px-4 py-3 text-white outline-none focus:border-violet-400/60" placeholder="Ej. Reunión de producto" />
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-primary outline-none placeholder:text-muted focus:border-violet-400/60"
+              placeholder="Ej. Reunión de producto"
+            />
           </label>
 
-          <label className="block text-sm text-slate-300">
+          <label className="block text-sm text-primary">
             Descripción
-            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="mt-2 w-full rounded-2xl border border-white/6 bg-slate-900/90 px-4 py-3 text-white outline-none focus:border-violet-400/60" placeholder="Detalles clave" />
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-primary outline-none placeholder:text-muted focus:border-violet-400/60"
+              placeholder="Detalles clave"
+            />
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm text-slate-300">
+            <label className="block text-sm text-primary">
               Estado
-              <select value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)} className="mt-2 w-full rounded-2xl border border-white/6 bg-slate-900/90 px-4 py-3 text-white outline-none">
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as TaskStatus)}
+                className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-primary outline-none"
+              >
                 {statuses.map((s) => (
-                  <option key={s.value} value={s.value} className="text-black">{s.label}</option>
+                  <option key={s.value} value={s.value}>{s.label}</option>
                 ))}
               </select>
             </label>
 
-            <label className="block text-sm text-slate-300">
+            <label className="block text-sm text-primary">
               Prioridad
-              <select value={priority} onChange={(e) => setPriority(e.target.value)} className="mt-2 w-full rounded-2xl border border-white/6 bg-slate-900/90 px-4 py-3 text-white outline-none">
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as Priority)}
+                className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-primary outline-none"
+              >
                 <option value="low">Baja</option>
                 <option value="medium">Media</option>
                 <option value="high">Alta</option>
@@ -95,7 +127,9 @@ export function TaskModal({ open, onClose, onCreate }: Props) {
           </div>
 
           <div className="flex items-center justify-end gap-3">
-            <button type="button" onClick={onClose} className="rounded-2xl bg-white/5 px-4 py-2 text-sm text-slate-300">Cancelar</button>
+            <button type="button" onClick={onClose} className="rounded-2xl bg-[var(--surface)] px-4 py-2 text-sm text-primary transition hover:bg-white/10">
+              Cancelar
+            </button>
             <button type="submit" className="inline-flex items-center gap-2 rounded-2xl bg-violet-500 px-4 py-2 text-sm font-semibold text-white">
               <Plus className="h-4 w-4" /> Crear
             </button>
