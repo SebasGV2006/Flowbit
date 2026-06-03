@@ -1,8 +1,22 @@
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { Task } from '../types';
+import type { Task, TaskPriority, TaskStatus } from '../types';
 import { statusStyles } from './statusStyles';
+import { priorityStyles } from './priorityStyles';
+import { useI18n } from '../hooks/useI18n';
+
+const statusLabelKeys: Record<TaskStatus, string> = {
+  TODO: 'todo',
+  IN_PROGRESS: 'in_progress',
+  DONE: 'done',
+};
+
+const priorityLabelKeys: Record<TaskPriority, string> = {
+  LOW: 'low',
+  MEDIUM: 'medium',
+  HIGH: 'high',
+};
 
 type Props = {
   open: boolean;
@@ -12,6 +26,7 @@ type Props = {
 
 export function TaskDetailsModal({ open, task, onClose }: Props) {
   const [isOpen, setIsOpen] = useState(open);
+  const { t } = useI18n();
 
   useEffect(() => {
     setIsOpen(open);
@@ -58,7 +73,7 @@ export function TaskDetailsModal({ open, task, onClose }: Props) {
           <button
             onClick={onClose}
             className="rounded-full p-2 text-muted hover:bg-white/10"
-            aria-label="Cerrar"
+            aria-label={t('close')}
             type="button"
           >
             <X className="h-4 w-4" />
@@ -67,21 +82,36 @@ export function TaskDetailsModal({ open, task, onClose }: Props) {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.22em] text-muted">Descripción</p>
+            <p className="text-sm uppercase tracking-[0.22em] text-muted">{t('description')}</p>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted">
-              {task.description || 'Sin descripción'}
+              {task.description || t('no_description')}
             </p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/5 bg-white/5 p-4">
-              <p className="text-xs uppercase tracking-[0.22em] text-muted">Orden</p>
-              <p className="mt-2 text-sm font-semibold text-primary">{task.order}</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted">{t('status')}</p>
+              <p 
+                className="mt-2 inline-flex rounded-full px-2 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/90"
+                style={statusStyles[task.status].badge}
+              >
+                {t(statusLabelKeys[task.status])}
+              </p>
             </div>
 
             <div className="rounded-2xl border border-white/5 bg-white/5 p-4">
-              <p className="text-xs uppercase tracking-[0.22em] text-muted">Estado</p>
-              <p className="mt-2 text-sm font-semibold text-primary">{task.status.replace('_', ' ')}</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted">{t('priority')}</p>
+              <p 
+                className="mt-2 inline-flex rounded-full px-2 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/90"
+                style={priorityStyles[task.priority].badge}
+              >
+                {t(priorityLabelKeys[task.priority])}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/5 bg-white/5 p-4">
+              <p className="text-xs uppercase tracking-[0.22em] text-muted">{t('order')}</p>
+              <p className="mt-2 text-sm font-semibold text-primary">{task.order}</p>
             </div>
           </div>
         </div>

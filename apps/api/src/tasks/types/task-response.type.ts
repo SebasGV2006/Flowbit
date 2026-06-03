@@ -5,6 +5,7 @@ export const taskSelect = {
   title: true,
   description: true,
   status: true,
+  priority: true,
   order: true,
   userId: true,
 } as const satisfies Prisma.TaskSelect;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { useI18n } from '../hooks/useI18n';
 
 const states = {
   signIn: {
@@ -24,6 +25,7 @@ export function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const { signIn, signUp, status } = useAuthStore((state) => ({
     signIn: state.signIn,
@@ -39,7 +41,7 @@ export function AuthPage() {
     setError(null);
 
     if (!email || !password) {
-      setError('Completa ambos campos.');
+      setError(t('invalid_credentials'));
       return;
     }
 
@@ -50,7 +52,7 @@ export function AuthPage() {
         await signUp({ email, password });
       }
     } catch (err) {
-      setError((err as Error).message || 'Error desconocido.');
+      setError((err as Error).message || t('error'));
     }
   };
 
@@ -60,32 +62,32 @@ export function AuthPage() {
         <section className="surface-panel space-y-8 rounded-3xl p-10 sm:p-12">
           <div className="space-y-4">
             <span className="inline-flex items-center gap-2 rounded-full bg-violet-500/10 px-4 py-2 text-sm text-violet-300 ring-1 ring-violet-500/20">
-              <ArrowRight className="h-4 w-4" /> Lista de prioridades
+              <ArrowRight className="h-4 w-4" /> {t('app_title')}
             </span>
             <div className="space-y-3">
-              <h1 className="text-4xl font-semibold tracking-tight text-primary">{current.title}</h1>
-              <p className="max-w-xl text-sm leading-6 text-muted">{current.subtitle}</p>
+              <h1 className="text-4xl font-semibold tracking-tight text-primary">{mode === 'signIn' ? 'Bienvenido de nuevo' : 'Comienza'}</h1>
+              <p className="max-w-xl text-sm leading-6 text-muted">{mode === 'signIn' ? 'Accede a tu cuenta para continuar.' : 'Regístrate para organizar tus tareas.'}</p>
             </div>
           </div>
 
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="grid gap-4">
               <label className="group relative block">
-                <span className="text-sm text-muted">Correo electrónico</span>
+                <span className="text-sm text-muted">{t('email')}</span>
                 <div className="mt-2 flex items-center rounded-3xl border border-surface bg-surface p-3 shadow-inner shadow-black/10 transition focus-within:border-violet-400/50">
                   <Mail className="h-4 w-4 text-slate-500" />
                   <input
                     type="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    placeholder="tu@correo.com"
+                    placeholder="you@example.com"
                     className="ml-3 w-full border-none bg-transparent text-primary outline-none placeholder:text-slate-500"
                   />
                 </div>
               </label>
 
               <label className="group relative block">
-                <span className="text-sm text-muted">Contraseña</span>
+                <span className="text-sm text-muted">{t('password')}</span>
                 <div className="mt-2 flex items-center rounded-3xl border border-surface bg-surface p-3 shadow-inner shadow-black/10 transition focus-within:border-violet-400/50">
                   <Lock className="h-4 w-4 text-slate-500" />
                   <input
@@ -106,7 +108,7 @@ export function AuthPage() {
               disabled={loading}
               className="inline-flex w-full items-center justify-center rounded-3xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-violet-500/20 transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? 'Procesando...' : current.action}
+              {loading ? t('loading') : (mode === 'signIn' ? t('login') : t('register'))}
             </button>
 
             <button
@@ -114,7 +116,7 @@ export function AuthPage() {
               onClick={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')}
               className="inline-flex w-full justify-center rounded-3xl border border-surface bg-white/5 px-5 py-3 text-sm text-slate-300 transition hover:border-violet-400/30 hover:text-white"
             >
-              {current.toggle}
+              {mode === 'signIn' ? t('register') : t('login')}
             </button>
           </form>
         </section>
