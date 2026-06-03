@@ -7,7 +7,7 @@ export function fetchTasks(): Promise<Task[]> {
   });
 }
 
-export function createTask(data: { title: string; description?: string }): Promise<Task> {
+export function createTask(data: { title: string; description?: string; status?: Task['status']; priority?: Task['priority'] }): Promise<Task> {
   return apiFetch<Task>('/tasks', {
     method: 'POST',
     body: JSON.stringify(data),

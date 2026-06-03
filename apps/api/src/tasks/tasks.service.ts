@@ -34,6 +34,7 @@ export class TasksService {
           title: createTaskDto.title,
           description: createTaskDto.description,
           status: createTaskDto.status,
+          priority: createTaskDto.priority,
           order,
           userId,
         },

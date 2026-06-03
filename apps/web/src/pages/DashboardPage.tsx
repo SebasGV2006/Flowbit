@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { createTask, fetchTasks, reorderTasks, updateTask } from '../api/tasks';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { useI18n } from '../hooks/useI18n';
 import { AppHeader } from '../components/AppHeader';
 import { EmptyState } from '../components/EmptyState';
 import { KanbanColumn } from '../components/KanbanColumn';
@@ -20,10 +21,10 @@ import { TaskModal } from '../components/TaskModal';
 import { TaskDetailsModal } from '../components/TaskDetailsModal';
 import type { Task, TaskStatus } from '../types';
 
-const columns: Array<{ status: TaskStatus; title: string }> = [
-  { status: 'TODO', title: 'Por hacer' },
-  { status: 'IN_PROGRESS', title: 'En progreso' },
-  { status: 'DONE', title: 'Completado' },
+const columns: Array<{ status: TaskStatus; title: string; labelKey: string }> = [
+  { status: 'TODO', title: 'todo', labelKey: 'todo' },
+  { status: 'IN_PROGRESS', title: 'in_progress', labelKey: 'in_progress' },
+  { status: 'DONE', title: 'done', labelKey: 'done' },
 ];
 
 function groupTasks(tasks: Task[]) {
@@ -37,6 +38,7 @@ function groupTasks(tasks: Task[]) {
 
 export function DashboardPage() {
   const [taskDetails, setTaskDetails] = useState<Task | null>(null);
+  const { t } = useI18n();
 
   const openTaskDetails = (task: Task) => {
     setTaskDetails(task);
@@ -73,7 +75,8 @@ export function DashboardPage() {
         id: `temp-${Date.now()}`,
         title: newTask.title,
         description: newTask.description,
-        status: 'TODO',
+        status: newTask.status ?? 'TODO',
+        priority: newTask.priority ?? 'MEDIUM',
         order: previous ? previous.length : 0,
       };
       queryClient.setQueryData<Task[] | undefined>(['tasks'], (old = []) => {
@@ -113,16 +116,15 @@ export function DashboardPage() {
   });
 
   const grouped = useMemo(() => groupTasks(tasks), [tasks]);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { delay: 100, tolerance: 5 } }));
 
-  const handleCreateFromModal = async (payload: { title: string; description?: string; status: TaskStatus; priority?: any }) => {
-    // prioridad (priority) no existe en el backend ahora; solo enviamos lo soportado.
-    // createTask soporta title/description (el backend ya no acepta priority).
-    // status no se envía porque tu createTask() actual tipa el body sin status.
+  const handleCreateFromModal = async (payload: { title: string; description?: string; status: TaskStatus; priority?: Task['priority'] }) => {
     await createMutation.mutateAsync({
       title: payload.title,
       description: payload.description,
-    } as any);
+      status: payload.status,
+      priority: payload.priority,
+    });
   };
 
   const handleDragStart = ({ active }: DragStartEvent) => {
@@ -182,7 +184,7 @@ export function DashboardPage() {
               onClick={() => setIsCreateOpen(true)}
               className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:bg-violet-400"
             >
-              <Sparkles className="h-4 w-4" /> Crear tarea
+              <Sparkles className="h-4 w-4" /> {t('create_task')}
             </button>
           </div>
         </div>
@@ -192,7 +194,7 @@ export function DashboardPage() {
             <div className="grid gap-4 sm:grid-cols-3">
               {columns.map((column) => (
                 <div key={column.status} className="rounded-3xl border border-[var(--border)] bg-[var(--surface-strong)] p-4 text-center">
-                  <p className="text-xs uppercase tracking-[0.32em] text-muted">{column.title}</p>
+                  <p className="text-xs uppercase tracking-[0.32em] text-muted">{t(column.labelKey)}</p>
                   <p className="mt-3 text-3xl font-semibold text-primary">{grouped[column.status].length}</p>
                 </div>
               ))}
@@ -214,11 +216,11 @@ export function DashboardPage() {
       <section className="mt-8">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.32em] text-muted">Tablero Kanban</p>
-            <h2 className="text-3xl font-semibold text-primary">Arrastra y ordena tu trabajo</h2>
+            <p className="text-sm uppercase tracking-[0.32em] text-muted">{t('dashboard')}</p>
+            <h2 className="text-3xl font-semibold text-primary">{t('tasks')}</h2>
           </div>
           {isError ? (
-            <span className="rounded-full bg-rose-500/10 px-4 py-2 text-sm text-rose-300">Error cargando tareas</span>
+            <span className="rounded-full bg-rose-500/10 px-4 py-2 text-sm text-rose-300">{t('error')} cargando tareas</span>
           ) : null}
         </div>
 
@@ -229,7 +231,7 @@ export function DashboardPage() {
             ))}
           </div>
         ) : !hasTasks ? (
-          <EmptyState title="Tu tablero está vacío" description="Crea tu primera tarea y comienza a moverla entre columnas." />
+          <EmptyState title={t('no_tasks')} description={t('add_new_task')} />
         ) : (
           <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
             <div className="grid gap-6 xl:grid-cols-3">

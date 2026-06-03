@@ -8,7 +8,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { TaskStatus } from '../../generated/prisma/enums';
+import { TaskPriority, TaskStatus } from '../../generated/prisma/enums';
 
 export class CreateTaskDto {
   @IsString()
@@ -24,6 +24,10 @@ export class CreateTaskDto {
   @IsOptional()
   @IsEnum(TaskStatus)
   status?: TaskStatus;
+
+  @IsOptional()
+  @IsEnum(TaskPriority)
+  priority?: TaskPriority;
 
   @IsOptional()
   @Type(() => Number)

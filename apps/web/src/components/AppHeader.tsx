@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, LogOut, Plus } from 'lucide-react';
+import { useI18n } from '../hooks/useI18n';
 import { ThemeToggle } from './ThemeToggle';
 
 interface AppHeaderProps {
@@ -10,6 +11,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ userEmail, onCreate, onSignOut }: AppHeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { t, currentLanguage, changeLanguage } = useI18n();
   const initials = userEmail?.trim().split('@')[0].slice(0, 2).toUpperCase() || 'FL';
 
   return (
@@ -25,6 +27,14 @@ export function AppHeader({ userEmail, onCreate, onSignOut }: AppHeaderProps) {
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            className="inline-flex items-center rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-primary transition hover:bg-white/10"
+            onClick={() => changeLanguage(currentLanguage === 'en' ? 'es' : 'en')}
+            aria-label={t('language')}
+          >
+            {currentLanguage === 'en' ? 'ES' : 'EN'}
+          </button>
           <ThemeToggle />
 
           <div className="relative">
@@ -38,8 +48,8 @@ export function AppHeader({ userEmail, onCreate, onSignOut }: AppHeaderProps) {
                 {initials}
               </span>
               <span className="text-left leading-none">
-                <span className="block text-xs text-muted">Usuario</span>
-                <span className="block text-sm font-semibold text-primary">{userEmail ?? 'Desconocido'}</span>
+                <span className="block text-xs text-muted">{t('auth')}</span>
+                <span className="block text-sm font-semibold text-primary">{userEmail ?? t('loading')}</span>
               </span>
               <ChevronDown className="h-4 w-4 text-muted" />
             </button>
@@ -54,7 +64,7 @@ export function AppHeader({ userEmail, onCreate, onSignOut }: AppHeaderProps) {
                   }}
                   className="flex w-full items-center gap-2 px-4 py-3 text-sm text-primary transition hover:bg-white/10"
                 >
-                  <LogOut className="h-4 w-4" /> Cerrar sesión
+                  <LogOut className="h-4 w-4" /> {t('logout')}
                 </button>
               </div>
             ) : null}

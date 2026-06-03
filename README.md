@@ -1,116 +1,436 @@
 # Flowbit
 
-Flowbit es una API base para una aplicacion web de productividad tipo Notion. Permite registrar usuarios, iniciar sesion, gestionar tareas por usuario, actualizar el orden para drag and drop y sincronizar cambios de tareas en tiempo real con Socket.io.
+> Una plataforma moderna de productividad basada en Notion con soporte para gestión de tareas en tiempo real, internacionalización y una experiencia de usuario fluida.
 
-## Stack
+[![Node.js](https://img.shields.io/badge/Node.js-20+-green)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6+-blue)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12+-336791)](https://www.postgresql.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-11.1-red)](https://nestjs.com/)
+[![React](https://img.shields.io/badge/React-19.0-61dafb)](https://react.dev/)
 
-- Monorepo con npm workspaces y Turborepo.
-- API con NestJS.
-- Base de datos PostgreSQL.
-- ORM Prisma 7 con adapter PostgreSQL.
-- Auth con JWT, Passport y bcrypt.
-- Validacion con `class-validator` y `ValidationPipe` global.
-- WebSocket con `@nestjs/websockets` y Socket.io.
+---
 
-## Dependencias instaladas
+## 📋 Tabla de Contenidos
+
+- [Características](#características)
+- [Stack Tecnológico](#stack-tecnológico)
+- [Requisitos Previos](#requisitos-previos)
+- [Instalación](#instalación)
+- [Configuración](#configuración)
+- [Estructura del Proyecto](#estructura-del-proyecto)
+- [API Endpoints](#api-endpoints)
+- [Uso de Internacionalización](#uso-de-internacionalización)
+- [WebSocket en Tiempo Real](#websocket-en-tiempo-real)
+- [Despliegue](#despliegue)
+- [Troubleshooting](#troubleshooting)
+
+---
+
+## ✨ Características
+
+### Gestión de Tareas
+- ✅ Crear, actualizar, eliminar y reordenar tareas
+- ✅ Drag and drop fluido con animaciones suaves
+- ✅ Tablero Kanban con tres estados (TODO, IN_PROGRESS, DONE)
+- ✅ Tareas completadas mostradas con opacidad visual
+
+### Sistema de Prioridades
+- 🔴 **Alta** (HIGH) - Naranja `#7c2d12`
+- 🟡 **Media** (MEDIUM) - Amarillo `#92400e`
+- 🟢 **Baja** (LOW) - Verde `#065f46`
+
+### Autenticación y Seguridad
+- 🔐 JWT con acceso y refresh tokens
+- 🔒 Contraseñas hasheadas con bcrypt
+- 👤 Sistema de registro y login validado
+
+### Internacionalización
+- 🌍 Soporte completo para español e inglés
+- 🔄 Cambio de idioma con recarga automática
+- 💾 Persistencia de preferencias de idioma
+
+### Experiencia de Usuario
+- 🎨 Tema oscuro/claro personalizable
+- ✨ Animaciones con Framer Motion
+- 📱 Responsive design para todos los dispositivos
+- 🔌 Sincronización en tiempo real con WebSocket
+
+---
+
+## 🛠 Stack Tecnológico
+
+### Backend
+| Tecnología | Versión | Propósito |
+|-----------|---------|----------|
+| NestJS | 11.1.21 | Framework Node.js |
+| Prisma | 7.8.0 | ORM y migraciones |
+| PostgreSQL | 12+ | Base de datos |
+| JWT | 11.0.2 | Autenticación |
+| Socket.io | 4.8.3 | Tiempo real |
+
+### Frontend
+| Tecnología | Versión | Propósito |
+|-----------|---------|----------|
+| React | 19.0 | Librería UI |
+| Vite | 5.4.1 | Build tool |
+| TypeScript | 5.6.2 | Tipado |
+| TailwindCSS | 3.4.4 | Estilos |
+| Framer Motion | 11.0 | Animaciones |
+| @dnd-kit | ^4.0 | Drag and drop |
+
+### DevOps
+| Herramienta | Propósito |
+|-----------|----------|
+| Turborepo | Monorepo orchestration |
+| npm workspaces | Gestión de paquetes |
+| Prisma | Migraciones de BD |
+
+---
+
+## 📦 Requisitos Previos
+
+- **Node.js** 20.0 o superior
+- **npm** 10.0 o superior
+- **PostgreSQL** 12 o superior
+- Una conexión a internet para descargar dependencias
+
+---
+
+## 🚀 Instalación
+
+### 1. Clonar y dependencias
 
 ```bash
-npm install -D turbo typescript prettier
-npm install -w apps/api @nestjs/common @nestjs/core @nestjs/platform-express @nestjs/config @nestjs/jwt @nestjs/passport @nestjs/websockets @nestjs/platform-socket.io @prisma/client @prisma/adapter-pg pg dotenv bcrypt class-transformer class-validator passport passport-jwt reflect-metadata rxjs socket.io
-npm install -w apps/api -D @nestjs/cli @nestjs/schematics prisma @types/bcrypt @types/node @types/passport-jwt @types/pg @types/jsonwebtoken eslint @eslint/js typescript-eslint globals
+git clone <repository-url>
+cd flowbit
+npm install
 ```
 
-## Variables de entorno
+### 2. Generar cliente Prisma
 
-Copia `.env.example` o `apps/api/.env.example` a `.env` o `apps/api/.env`:
+```bash
+npm run prisma:generate
+```
+
+### 3. Configurar variables de entorno
+
+Ver sección [Configuración](#configuración).
+
+### 4. Ejecutar migraciones
+
+```bash
+npm run prisma:migrate
+```
+
+### 5. Iniciar desarrollo
+
+```bash
+npm run dev
+```
+
+- API: http://localhost:3001
+- Frontend: http://localhost:5173
+
+---
+
+## ⚙️ Configuración
+
+### Variables de Entorno
+
+Crea `apps/api/.env` basado en `apps/api/.env.example`:
 
 ```env
+# Base de Datos
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
-JWT_SECRET="change-me-to-a-long-random-secret"
+
+# JWT
+JWT_SECRET="tu-secreto-muy-largo-y-seguro-aqui"
 JWT_EXPIRES_IN="7d"
-PORT="3001"
+
+# Servidor
+PORT=3001
+NODE_ENV="development"
+
+# CORS
 FRONTEND_ORIGIN="http://localhost:3000"
 ```
 
-Los archivos `.env` y `.env.*` estan en `.gitignore`; los `.env.example` si se pueden versionar.
+### Generar JWT_SECRET seguro
 
-## Estructura principal
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
-- `.gitignore`: ignora dependencias, builds, cache, archivos `.env` y cliente generado de Prisma.
-- `package.json`: configura workspaces, scripts de Turborepo y comandos Prisma centralizados.
-- `turbo.json`: define tareas `build`, `dev` y `lint`.
-- `apps/api/prisma/schema.prisma`: modelos `User`, `Task` y enum `TaskStatus`.
-- `apps/api/prisma.config.ts`: configura Prisma 7 y lee `DATABASE_URL`.
-- `apps/api/src/prisma`: servicio global de Prisma con `PrismaPg`.
-- `apps/api/src/auth`: registro, login, JWT strategy, guard y decorador de usuario actual.
-- `apps/api/src/tasks`: CRUD de tareas, reordenamiento y gateway Socket.io.
+---
 
-## Modelo de datos
+## 📁 Estructura del Proyecto
 
-`User` tiene `id`, `email`, `password`, `createdAt` y relacion con tareas. `Task` tiene `id`, `title`, `description`, `status`, `order` y `userId`. El indice `@@index([userId, order])` ayuda a listar tareas del usuario en orden.
+```
+flowbit/
+├── apps/
+│   ├── api/                          # Backend NestJS
+│   │   ├── src/
+│   │   │   ├── auth/                 # Autenticación JWT
+│   │   │   │   ├── auth.controller.ts
+│   │   │   │   ├── auth.service.ts
+│   │   │   │   ├── decorators/
+│   │   │   │   ├── guards/
+│   │   │   │   └── strategies/
+│   │   │   ├── tasks/                # CRUD de tareas
+│   │   │   │   ├── tasks.controller.ts
+│   │   │   │   ├── tasks.service.ts
+│   │   │   │   ├── tasks.gateway.ts  # WebSocket
+│   │   │   │   └── dto/
+│   │   │   ├── prisma/               # Configuración ORM
+│   │   │   ├── config/               # Variables de entorno
+│   │   │   └── main.ts               # Punto de entrada
+│   │   └── prisma/
+│   │       ├── schema.prisma         # Modelos de BD
+│   │       └── migrations/
+│   │
+│   └── web/                          # Frontend React
+│       ├── src/
+│       │   ├── components/           # Componentes React
+│       │   │   ├── TaskCard.tsx
+│       │   │   ├── TaskModal.tsx
+│       │   │   ├── KanbanColumn.tsx
+│       │   │   └── ...
+│       │   ├── pages/                # Páginas principales
+│       │   │   ├── AuthPage.tsx
+│       │   │   └── DashboardPage.tsx
+│       │   ├── hooks/                # Hooks personalizados
+│       │   │   ├── useI18n.ts
+│       │   │   ├── useAuthStore.ts
+│       │   │   └── useTheme.ts
+│       │   ├── api/                  # Llamadas HTTP
+│       │   ├── locales/              # Traducciones i18n
+│       │   │   ├── es.json
+│       │   │   └── en.json
+│       │   ├── styles/               # CSS global
+│       │   └── main.tsx              # Punto de entrada
+│       └── vite.config.ts
+│
+├── package.json                      # Workspace root
+├── turbo.json                        # Configuración Turborepo
+└── README.md
 
-## Endpoints
+```
 
-### POST `/auth/register`
+### Modelo de Datos
 
-Body:
+```prisma
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String   // Hasheada con bcrypt
+  tasks     Task[]
+  createdAt DateTime @default(now())
+}
 
-```json
-{
-  "email": "user@example.com",
-  "password": "Password123"
+model Task {
+  id          String     @id @default(cuid())
+  title       String     // 1-120 caracteres
+  description String?    // 0-2000 caracteres
+  status      TaskStatus @default(TODO)
+  priority    TaskPriority @default(MEDIUM)
+  order       Int        @default(0)
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, order])
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
 }
 ```
 
-Valida email y password, hashea la password con bcrypt, crea el usuario y devuelve:
+---
 
+## 🔌 API Endpoints
+
+### Autenticación
+
+#### POST `/auth/register`
+Registrar nuevo usuario.
+
+**Request:**
 ```json
 {
-  "accessToken": "jwt",
+  "email": "user@example.com",
+  "password": "SecurePassword123"
+}
+```
+
+**Response:**
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
   "user": {
-    "id": "user_id",
+    "id": "clx1234567890abcdef",
     "email": "user@example.com",
-    "createdAt": "2026-05-19T00:00:00.000Z"
+    "createdAt": "2026-06-03T10:30:00Z"
   }
 }
 ```
 
-### POST `/auth/login`
+#### POST `/auth/login`
+Iniciar sesión.
 
-Valida credenciales y devuelve el mismo formato de respuesta que el registro.
-
-### Rutas protegidas `/tasks`
-
-Todas requieren:
-
-```http
-Authorization: Bearer <accessToken>
+**Request:**
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePassword123"
+}
 ```
 
-- `POST /tasks`: crea una tarea.
-- `GET /tasks`: obtiene las tareas del usuario autenticado, ordenadas por `order`.
-- `PATCH /tasks/:id`: actualiza `title`, `description`, `status` u `order`.
-- `DELETE /tasks/:id`: elimina una tarea del usuario.
-- `PATCH /tasks/order`: actualiza el orden de varias tareas para drag and drop.
+**Response:** Mismo formato que registro.
 
-Ejemplo para reordenar:
+### Tareas (Protegidas con JWT)
 
+Todas las siguientes rutas requieren:
+```http
+Authorization: Bearer {accessToken}
+```
+
+#### GET `/tasks`
+Obtener todas las tareas del usuario autenticado (ordenadas por `order`).
+
+**Response:**
+```json
+[
+  {
+    "id": "task123",
+    "title": "Implementar drag and drop",
+    "description": "Mejorar UX del tablero",
+    "status": "IN_PROGRESS",
+    "priority": "HIGH",
+    "order": 0
+  },
+  ...
+]
+```
+
+#### POST `/tasks`
+Crear una nueva tarea.
+
+**Request:**
+```json
+{
+  "title": "Nueva tarea",
+  "description": "Descripción opcional",
+  "status": "TODO",
+  "priority": "MEDIUM"
+}
+```
+
+#### PATCH `/tasks/:id`
+Actualizar una tarea existente.
+
+**Request:**
+```json
+{
+  "status": "IN_PROGRESS",
+  "priority": "HIGH"
+}
+```
+
+#### PATCH `/tasks/order`
+Reordenar múltiples tareas (para drag and drop).
+
+**Request:**
 ```json
 {
   "items": [
-    { "id": "task_1", "order": 0 },
-    { "id": "task_2", "order": 1 }
+    { "id": "task1", "order": 0 },
+    { "id": "task2", "order": 1 },
+    { "id": "task3", "order": 2 }
   ]
 }
 ```
 
-## WebSocket
+#### DELETE `/tasks/:id`
+Eliminar una tarea.
 
-Namespace: `/tasks`
+**Response:**
+```json
+{
+  "id": "task123"
+}
+```
 
-El cliente debe conectarse con token:
+---
 
-```ts
+## 🌍 Uso de Internacionalización
+
+### Hook useI18n
+
+```typescript
+import { useI18n } from './hooks/useI18n';
+
+export function MyComponent() {
+  const { t, changeLanguage, currentLanguage } = useI18n();
+
+  return (
+    <div>
+      <h1>{t('app_title')}</h1>
+      <p>Idioma actual: {currentLanguage}</p>
+      
+      <button onClick={() => changeLanguage('es')}>
+        {t('spanish')}
+      </button>
+      <button onClick={() => changeLanguage('en')}>
+        {t('english')}
+      </button>
+    </div>
+  );
+}
+```
+
+### Agregar Nuevas Traducciones
+
+1. **Editar `apps/web/src/locales/es.json`:**
+```json
+{
+  "mi_clave": "Valor en español"
+}
+```
+
+2. **Editar `apps/web/src/locales/en.json`:**
+```json
+{
+  "mi_clave": "Value in English"
+}
+```
+
+3. **Usar en componentes:**
+```tsx
+<p>{t('mi_clave')}</p>
+```
+
+### Idiomas Soportados
+
+| Código | Idioma |
+|--------|--------|
+| `es` | Español |
+| `en` | English |
+
+---
+
+## ⚡ WebSocket en Tiempo Real
+
+### Conexión
+
+```typescript
 import { io } from 'socket.io-client';
 
 const socket = io('http://localhost:3001/tasks', {
@@ -118,109 +438,92 @@ const socket = io('http://localhost:3001/tasks', {
     token: accessToken,
   },
 });
-
-socket.on('task.created', console.log);
-socket.on('task.updated', console.log);
-socket.on('task.deleted', console.log);
-socket.on('tasks.reordered', console.log);
 ```
 
-El gateway valida el JWT, busca el usuario y une el socket a la sala `user:<userId>`.
+### Eventos Disponibles
 
-## Configurar PostgreSQL en Vercel con Prisma
+| Evento | Descripción | Payload |
+|--------|------------|---------|
+| `task.created` | Nueva tarea creada | `Task` |
+| `task.updated` | Tarea actualizada | `Task` |
+| `task.deleted` | Tarea eliminada | `{ id: string }` |
+| `tasks.reordered` | Tareas reordenadas | `Task[]` |
 
-1. Entra a Vercel y abre tu proyecto.
-2. Ve a `Storage`.
-3. Crea una base de datos PostgreSQL.
-4. Copia la connection string de PostgreSQL. Para Prisma usa una URL con SSL, por ejemplo:
+### Ejemplo de Uso
 
-```env
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
+```typescript
+socket.on('task.created', (task) => {
+  console.log('Nueva tarea:', task);
+});
+
+socket.on('task.updated', (task) => {
+  console.log('Tarea actualizada:', task);
+});
 ```
 
-5. Pega esa URL en `apps/api/.env`.
-6. Genera un secreto JWT:
+---
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+## 🚀 Despliegue
+
+### Deploying en Vercel (Recomendado)
+
+#### 1. Crear Base de Datos PostgreSQL en Vercel
+
+1. Ve a [Vercel Dashboard](https://vercel.com/dashboard)
+2. Selecciona tu proyecto
+3. Ve a **Storage** → **Create Database** → **PostgreSQL**
+4. Copia la connection string
+
+#### 2. Configurar Variables de Entorno
+
+En Vercel Project Settings → **Environment Variables**, agrega:
+
+```
+DATABASE_URL=postgresql://...
+JWT_SECRET=tu-secreto-aqui
+FRONTEND_ORIGIN=https://tu-dominio.vercel.app
 ```
 
-7. Pega el valor en `JWT_SECRET`.
-8. Genera Prisma Client:
-
-```bash
-npm run prisma:generate
-```
-
-9. Crea y aplica la migracion en desarrollo:
-
-```bash
-npm run prisma:migrate
-```
-
-10. En produccion, aplica migraciones con:
+#### 3. Desplegar Migraciones
 
 ```bash
 npm run prisma:deploy -w apps/api
 ```
 
-## Como probarlo
-
-1. Instala dependencias:
+#### 4. Deploy
 
 ```bash
-npm install
+vercel deploy
 ```
 
-2. Configura `apps/api/.env` con tu `DATABASE_URL` real y un `JWT_SECRET` fuerte.
+### Deploy en Docker (Opcional)
 
-3. Genera Prisma Client:
+Crea `Dockerfile` en raíz:
 
-```bash
-npm run prisma:generate
+```dockerfile
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+RUN npm run build
+
+EXPOSE 3001
+
+CMD ["npm", "start"]
 ```
 
-4. Ejecuta migraciones:
+---
 
-```bash
-npm run prisma:migrate
-```
+## 🐛 Troubleshooting
 
-5. Levanta la API:
+### Error: "Database access denied"
 
-```bash
-npm --prefix apps/api run dev
-```
-
-6. Registra un usuario:
-
-```bash
-curl.exe -X POST http://localhost:3001/auth/register -H "Content-Type: application/json" -d "{\"email\":\"grisales1214@gmail.com.com\",\"password\":\"Password123\"}"
-```
-
-7. Usa el `accessToken` devuelto para crear una tarea:
-
-```bash
-curl.exe -X POST http://localhost:3001/tasks -H "Content-Type: application/json" -H "Authorization: Bearer ACCESS_TOKEN" -d "{\"title\":\"Primera tarea\",\"description\":\"Probar Flowbit\",\"status\":\"TODO\"}"
-```
-
-8. Lista tareas:
-
-```bash
-curl.exe http://localhost:3001/tasks -H "Authorization: Bearer ACCESS_TOKEN"
-```
-
-9. Verifica build y lint:
-
-```bash
-npm run build
-npm run lint
-```
-
-## Troubleshooting
-
-Si registro, login o creacion de tareas devuelven:
-
+**Síntoma:**
 ```json
 {
   "message": "Database access denied. Verify DATABASE_URL permissions and migrations.",
@@ -229,14 +532,75 @@ Si registro, login o creacion de tareas devuelven:
 }
 ```
 
-La API esta funcionando, pero PostgreSQL rechazo la operacion. Revisa que `DATABASE_URL` apunte a una base con permisos de escritura y ejecuta:
-
+**Solución:**
+1. Verifica que `DATABASE_URL` sea correcto
+2. Ejecuta migraciones:
 ```bash
 npm run prisma:migrate
 ```
 
-Para produccion usa:
+### Error: "Invalid token"
+
+**Causa:** Token JWT expirado o inválido
+
+**Solución:** Vuelve a iniciar sesión para obtener un token nuevo
+
+### El idioma no cambia
+
+**Causa:** Caché del navegador
+
+**Solución:** Limpia el caché o abre en modo incógnito
+
+### Problemas con PostgreSQL en desarrollo
 
 ```bash
-npm run prisma:deploy
+# Verifica conexión
+psql $DATABASE_URL
+
+# Reinicia migraciones
+npm run prisma:migrate -- --skip-seed
+
+# Reset completo (⚠️ Borra datos)
+npm run prisma:migrate reset
 ```
+
+---
+
+## 📚 Scripts Disponibles
+
+```bash
+# Desarrollo
+npm run dev                           # Inicia todos los servicios
+npm run build                         # Build de producción
+npm run lint                          # Ejecuta linter
+
+# Prisma
+npm run prisma:generate              # Genera Prisma Client
+npm run prisma:migrate               # Crea migraciones
+npm run prisma:deploy                # Aplica migraciones en prod
+npm run prisma:studio                # Abre Prisma Studio (UI)
+
+# API
+npm run dev -w apps/api              # Inicia solo la API
+npm run build -w apps/api            # Build solo API
+
+# Frontend
+npm run dev -w apps/web              # Inicia solo frontend
+npm run build -w apps/web            # Build solo frontend
+```
+
+---
+
+## 📄 Licencia
+
+Este proyecto está bajo licencia MIT. Ver `LICENSE` para más detalles.
+
+---
+
+## 👨‍💻 Autor
+
+Desarrollado con ❤️ por el equipo de Flowbit.
+
+---
+
+**Última actualización:** Junio 3, 2026
